@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 
-import { useBarber } from "../../context/BarberContext";
+import { useBarber } from "../../contexts/BarberContext";
 
 const TopBarbers = () => {
   const {

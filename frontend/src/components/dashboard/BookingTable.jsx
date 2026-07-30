@@ -1,4 +1,4 @@
-import { useBookings } from "../../context/BookingContext";
+import { useBookings } from "../../contexts/BookingContext";
 
 const BookingTable = () => {
   const { bookings } =

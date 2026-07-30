@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 
-import { useProfile } from "../../context/ProfileContext";
+import { useProfile } from "../../contexts/ProfileContext";
 
 const Profile = () => {
   const {

@@ -10,9 +10,9 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-import { useAdmin } from "../../context/AdminContext";
+import { useAdmin } from "../../contexts/AdminContext";
 
-import { useBookings } from "../../context/BookingContext";
+import { useBookings } from "../../contexts/BookingContext";
 
 const AdminDashboard = () => {
   const navigate =

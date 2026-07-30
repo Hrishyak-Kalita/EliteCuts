@@ -9,9 +9,9 @@ import {
 
 import toast from "react-hot-toast";
 
-import { useReviews } from "../../context/ReviewContext";
+import { useReviews } from "../../contexts/ReviewContext";
 
-import { useProfile } from "../../context/ProfileContext";
+import { useProfile } from "../../contexts/ProfileContext";
 
 const ReviewModal = ({
   booking,

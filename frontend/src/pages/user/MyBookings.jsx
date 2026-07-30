@@ -1,6 +1,6 @@
 import DashboardLayout from "../../layouts/DashboardLayout";
 
-import { useBookings } from "../../context/BookingContext";
+import { useBookings } from "../../contexts/BookingContext";
 
 const MyBookings = () => {
   const {

@@ -1,8 +1,8 @@
 import DashboardLayout from "../../layouts/DashboardLayout";
 
-import { useAdmin } from "../../context/AdminContext";
+import { useAdmin } from "../../contexts/AdminContext";
 
-import { useBookings } from "../../context/BookingContext";
+import { useBookings } from "../../contexts/BookingContext";
 
 const ManageBarbers = () => {
   const { users } =

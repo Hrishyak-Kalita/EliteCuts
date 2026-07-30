@@ -14,7 +14,7 @@ import SectionTitle from "../common/SectionTitle";
 
 import Button from "../common/Button";
 
-import { useServices } from "../../context/ServiceContext";
+import { useServices } from "../../contexts/ServiceContext";
 
 import { formatCurrency } from "../../utils/formatCurrency";
 

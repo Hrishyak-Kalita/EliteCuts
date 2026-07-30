@@ -15,9 +15,9 @@ import {
   Clock3,
 } from "lucide-react";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../contexts/AuthContext";
 
-import { useProfile } from "../../context/ProfileContext";
+import { useProfile } from "../../contexts/ProfileContext";
 
 import toast from "react-hot-toast";
 
@@ -124,7 +124,7 @@ const Sidebar = () => {
       path: "/admin-operations",
       icon: <ShieldCheck size={20} />,
     },
-    
+
     {
       name: "Users",
       path: "/manage-users",
@@ -154,8 +154,6 @@ const Sidebar = () => {
       path: "/analytics",
       icon: <LayoutDashboard size={20} />,
     },
-
-    
   ];
 
   // ROLE LINKS
@@ -171,7 +169,8 @@ const Sidebar = () => {
     <aside
       className="
         w-[280px]
-        h-screen
+      h-full
+min-h-0
         glass
         border-r
         border-white/10
@@ -221,7 +220,7 @@ const Sidebar = () => {
 
       {/* BOTTOM */}
 
-      <div className="mt-10 flex flex-col gap-3">
+      <div className="mt-6 pb-6 flex flex-col gap-3">
         <button
           onClick={() => navigate("/")}
           className="flex items-center gap-3 px-5 py-4 rounded-2xl hover:bg-white/5 transition text-gray-300 font-medium"

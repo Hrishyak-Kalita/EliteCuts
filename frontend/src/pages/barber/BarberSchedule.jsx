@@ -1,6 +1,6 @@
 import DashboardLayout from "../../layouts/DashboardLayout";
 
-import { useBarber } from "../../context/BarberContext";
+import { useBarber } from "../../contexts/BarberContext";
 
 const BarberSchedule = () => {
 

@@ -1,141 +1,146 @@
 import {
-  collection,
   getDocs,
-  query,
-  where,
-  doc,
   updateDoc,
 } from "firebase/firestore";
 
-import { db } from "./firebase";
+import { mapSnapshot } from "../lib/firestoreMapper";
 
-// GET TOTAL USERS
+import {
+  bookingsCollection,
+  usersCollection,
+  userDoc,
+} from "../lib/firebaseRefs";
 
-export const getTotalUsers =
-  async () => {
-    const snapshot =
-      await getDocs(
-        collection(db, "users")
-      );
+import {
+  createQuery,
+  filters,
+} from "../lib/queryBuilder";
 
-    return snapshot.size;
-  };
+import { BOOKING_STATUS } from "../constants/bookingStatus";
+import { ROLES } from "../constants/roles";
 
-// GET TOTAL BOOKINGS
+const SERVICE = "AdminService";
 
-export const getTotalBookings =
-  async () => {
-    const snapshot =
-      await getDocs(
-        collection(db, "bookings")
-      );
+/**
+ * =====================================================
+ * Dashboard Statistics
+ * =====================================================
+ */
 
-    return snapshot.size;
-  };
+export const getDashboardStats = () =>
+  withFirestoreError(
+    `${SERVICE}:getDashboardStats`,
 
-// GET TOTAL BARBERS
+    async () => {
+      const [
+        usersSnapshot,
+        bookingsSnapshot,
+        barbersSnapshot,
+      ] = await Promise.all([
+        getDocs(usersCollection),
 
-export const getTotalBarbers =
-  async () => {
-    const q = query(
-      collection(db, "users"),
+        getDocs(bookingsCollection),
 
-      where("role", "==", "barber")
-    );
+        getDocs(
+          createQuery(
+            usersCollection,
+            filters.equals(
+              "role",
+              ROLES.BARBER,
+            ),
+          ),
+        ),
+      ]);
 
-    const snapshot =
-      await getDocs(q);
+      const bookings =
+        mapSnapshot(bookingsSnapshot);
 
-    return snapshot.size;
-  };
+      const totalRevenue =
+        bookings.reduce(
+          (sum, booking) =>
+            booking.status ===
+            BOOKING_STATUS.COMPLETED
+              ? sum +
+                (booking.adminRevenue ??
+                  0)
+              : sum,
+          0,
+        );
 
-// GET TOTAL REVENUE
+      return {
+        totalUsers:
+          usersSnapshot.size,
 
-export const getTotalRevenue =
-  async () => {
-    const snapshot =
-      await getDocs(
-        collection(db, "bookings")
-      );
+        totalBookings:
+          bookingsSnapshot.size,
 
-    let revenue = 0;
+        totalBarbers:
+          barbersSnapshot.size,
 
-    snapshot.forEach((doc) => {
-      const booking =
-        doc.data();
+        totalRevenue,
+      };
+    },
+  );
 
-      if (
-        booking.status ===
-        "Completed"
-      ) {
-        revenue +=
-          booking.adminRevenue ||
-          0;
-      }
-    });
+/**
+ * =====================================================
+ * Users
+ * =====================================================
+ */
 
-    return revenue;
-  };
+export const getAllUsers = () =>
+  withFirestoreError(
+    `${SERVICE}:getAllUsers`,
 
-// GET ALL USERS
+    async () => {
+      const snapshot =
+        await getDocs(
+          usersCollection,
+        );
 
-export const getAllUsers =
-  async () => {
-    const snapshot =
-      await getDocs(
-        collection(db, "users")
-      );
+      return mapSnapshot(snapshot);
+    },
+  );
 
-    const users = [];
+/**
+ * =====================================================
+ * Promote User
+ * =====================================================
+ */
 
-    snapshot.forEach((doc) => {
-      users.push({
-        id: doc.id,
+export const promoteToBarber = (
+  userId,
+  barberId,
+) =>
+  withFirestoreError(
+    `${SERVICE}:promoteToBarber`,
 
-        ...doc.data(),
-      });
-    });
+    async () => {
+      await updateDoc(
+        userDoc(userId),
+        {
+          role: ROLES.BARBER,
 
-    return users;
-  };
+          barberApproved: true,
 
-// PROMOTE USER TO BARBER
-export const promoteToBarber =
-  async (
-    userId,
-    barberId,
-  ) => {
+          barberId,
 
-    const userRef = doc(
-      db,
-      "users",
-      userId,
-    );
+          available: true,
 
-    await updateDoc(
-      userRef,
-      {
-        role: "barber",
+          workingHours: {
+            start: "10:00",
+            end: "19:00",
+          },
 
-        barberApproved: true,
+          maxBookingsPerDay: 8,
 
-        barberId,
+          unavailableDates: [],
 
-        available: true,
+          specialization:
+            "Professional Barber",
 
-        workingHours: {
-          start: "10:00",
-          end: "19:00",
+          experience: 1,
         },
-
-        maxBookingsPerDay: 8,
-
-        unavailableDates: [],
-
-        specialization:
-          "Professional Barber",
-
-        experience: 1,
-      },
-    );
-  };
+      );
+    },
+  );

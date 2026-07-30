@@ -10,11 +10,11 @@ import UpcomingBookingCard from "../../components/dashboard/UpcomingBookingCard"
 
 import ProfileCompletionCard from "../../components/dashboard/ProfileCompletionCard";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../contexts/AuthContext";
 
-import { useBookings } from "../../context/BookingContext";
+import { useBookings } from "../../contexts/BookingContext";
 
-import { useProfile } from "../../context/ProfileContext";
+import { useProfile } from "../../contexts/ProfileContext";
 
 import { formatCurrency } from "../../utils/formatCurrency";
 

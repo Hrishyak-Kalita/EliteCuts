@@ -4,7 +4,7 @@ import MainLayout from "../../layouts/MainLayout";
 
 import BookingForm from "../../components/booking/BookingForm";
 
-import { useServices } from "../../context/ServiceContext";
+import { useServices } from "../../contexts/ServiceContext";
 
 const BookAppointment = () => {
 

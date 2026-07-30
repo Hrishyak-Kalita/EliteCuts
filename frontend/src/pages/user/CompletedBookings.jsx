@@ -5,7 +5,7 @@ import {
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 
-import { useBookings } from "../../context/BookingContext";
+import { useBookings } from "../../contexts/BookingContext";
 
 import ReviewModal from "../../components/reviews/ReviewModal";
 

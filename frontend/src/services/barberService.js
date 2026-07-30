@@ -1,118 +1,100 @@
-import {
-  collection,
-  getDocs,
-  query,
-  where,
-} from "firebase/firestore";
+import { withAsyncOperation } from "../lib/withAsyncOperation";
+import * as barberRepository from "../repositories/barberRepository";
+import * as bookingRepository from "../repositories/bookingRepository";
+const SERVICE = "BarberService";
+/**
+ * =====================================================
+ * Barber Service
+ * =====================================================
+ *
+ * Business logic only.
+ */
 
-import { db } from "./firebase";
+/* -------------------------------------------------------------------------- */
+/*                           Available Barbers                                */
+/* -------------------------------------------------------------------------- */
 
-import {
-  getBarberReviews,
-} from "./reviewService";
-
-// GET AVAILABLE BARBERS
-
-export const getAvailableBarbers =
-  async () => {
-
-    try {
-
-      const q = query(
-        collection(
-          db,
-          "users",
-        ),
-
-        where(
-          "role",
-          "==",
-          "barber",
-        ),
-      );
-
-      const snapshot =
-        await getDocs(q);
-
+export const getAvailableBarbers = () =>
+  withAsyncOperation(
+    `${SERVICE}:getAvailableBarbers`,
+    async () => {
       const barbers =
-        [];
+        await barberRepository.getAvailableBarbers();
 
-      for (const document of snapshot.docs) {
+      const enriched =
+        await Promise.all(
+          barbers
+            .filter(
+              (barber) =>
+                barber.availability !== false,
+            )
+            .map(async (barber) => {
+              const rating =
+                await getBarberRating(
+                  barber.uid,
+                );
 
-        const barber = {
-          id:
-            document.id,
+              return {
+                ...barber,
 
-          ...document.data(),
-        };
+                ...rating,
 
-        // ONLY AVAILABLE BARBERS
+                workingHours:
+                  barber.workingHours ?? {
+                    start: "10:00",
+                    end: "19:00",
+                  },
 
-        if (
-          barber.availability ===
-          false
-        ) {
-          continue;
-        }
+                maxBookingsPerDay:
+                  barber.maxBookingsPerDay ??
+                  8,
 
-        // GET REVIEWS
+                unavailableDates:
+                  barber.unavailableDates ??
+                  [],
+              };
+            }),
+        );
 
-        const reviews =
-          await getBarberReviews(
-            barber.uid,
-          );
+      return enriched;
+    },
+  );
 
-        // AVG RATING
+/* -------------------------------------------------------------------------- */
+/*                           Assigned Bookings                                */
+/* -------------------------------------------------------------------------- */
 
-        const averageRating =
-          reviews.length > 0
-            ? (
-                reviews.reduce(
-                  (
-                    total,
-                    review,
-                  ) =>
-                    total +
-                    review.rating,
-                  0,
-                ) /
-                reviews.length
-              ).toFixed(1)
-            : 4.8;
+export const getAssignedBookings = (
+  barberName,
+) =>
+  withAsyncOperation(
+    `${SERVICE}:getAssignedBookings`,
+    () =>
+      bookingRepository.getBookingsByBarber(
+        barberName,
+      ),
+  );
 
-        barbers.push({
-          ...barber,
+/* -------------------------------------------------------------------------- */
+/*                                Realtime                                    */
+/* -------------------------------------------------------------------------- */
 
-          averageRating,
+export const subscribeAvailableBarbers = (
+  callback,
+  onError,
+) =>
+  barberRepository.subscribeAvailableBarbers(
+    callback,
+    onError,
+  );
 
-          totalReviews:
-            reviews.length,
-
-          workingHours:
-            barber.workingHours || {
-              start:
-                "10:00",
-
-              end:
-                "19:00",
-            },
-
-          maxBookingsPerDay:
-            barber.maxBookingsPerDay ||
-            8,
-
-          unavailableDates:
-            barber.unavailableDates ||
-            [],
-        });
-      }
-
-      return barbers;
-
-    } catch (error) {
-
-      console.log(error);
-
-      return [];
-    }
-  };
+export const subscribeAssignedBookings = (
+  barberName,
+  callback,
+  onError,
+) =>
+  bookingRepository.subscribeToBarberBookings(
+    barberName,
+    callback,
+    onError,
+  );

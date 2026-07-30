@@ -7,7 +7,7 @@ import SectionTitle from "../common/SectionTitle";
 
 import ServiceCard from "./ServiceCard";
 
-import { useServices } from "../../context/ServiceContext";
+import { useServices } from "../../contexts/ServiceContext";
 
 const ServicesGrid = () => {
 
