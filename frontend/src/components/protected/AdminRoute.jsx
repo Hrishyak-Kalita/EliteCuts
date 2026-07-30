@@ -1,65 +1,9 @@
-import { Navigate } from "react-router-dom";
+import RoleRoute from "./RoleRoute";
 
-import { useAuth } from "../../context/AuthContext";
-
-import { useProfile } from "../../context/ProfileContext";
-
-const AdminRoute = ({
-  children,
-}) => {
-
-  const { user, loading } =
-    useAuth();
-
-  const {
-    profileData,
-    loading: profileLoading,
-  } = useProfile();
-
-  // LOADING
-
-  if (
-    loading ||
-    profileLoading
-  ) {
-
-    return (
-      <div className="min-h-screen flex items-center justify-center text-white">
-
-        Loading...
-
-      </div>
-    );
-  }
-
-  // NOT LOGGED IN
-
-  if (!user) {
-
-    return (
-      <Navigate
-        to="/login"
-        replace
-      />
-    );
-  }
-
-  // NOT ADMIN
-
-  if (
-    profileData?.role !==
-    "admin"
-  ) {
-
-    return (
-      <Navigate
-        to="/"
-        replace
-      />
-    );
-  }
-
-  return children;
-};
+const AdminRoute = () => (
+  <RoleRoute
+    allowedRoles="admin"
+  />
+);
 
 export default AdminRoute;

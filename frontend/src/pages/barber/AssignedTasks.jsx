@@ -1,8 +1,8 @@
 import DashboardLayout from "../../layouts/DashboardLayout";
 
-import { useBarber } from "../../context/BarberContext";
+import { useBarber } from "../../contexts/BarberContext";
 
-import { useBookings } from "../../context/BookingContext";
+import { useBookings } from "../../contexts/BookingContext";
 
 import toast from "react-hot-toast";
 

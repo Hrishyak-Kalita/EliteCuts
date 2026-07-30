@@ -1,66 +1,80 @@
-import {
-  addDoc,
-  collection,
-  getDocs,
-  query,
-  where,
-} from "firebase/firestore";
+import { withAsyncOperation } from "../lib/withAsyncOperation";
 
-import { db } from "./firebase";
+import * as reviewRepository from "../repositories/reviewRepository";
 
-// CREATE REVIEW
+const SERVICE = "ReviewService";
 
-export const createReview =
-  async (reviewData) => {
-    try {
-      await addDoc(
-        collection(
-          db,
-          "reviews"
+/**
+ * =====================================================
+ * Review Service
+ * =====================================================
+ *
+ * Business logic only.
+ *
+ * No Firestore SDK.
+ */
+
+export const createReview = (review) =>
+  withAsyncOperation(
+    `${SERVICE}:createReview`,
+    () =>
+      reviewRepository.createReview(
+        review,
+      ),
+  );
+
+export const getBarberReviews = (barberId) =>
+  withAsyncOperation(
+    `${SERVICE}:getBarberReviews`,
+    () =>
+      reviewRepository.getBarberReviews(
+        barberId,
+      ),
+  );
+
+export const getBarberRating = (barberId) =>
+  withAsyncOperation(
+    `${SERVICE}:getBarberRating`,
+    async () => {
+      const reviews =
+        await reviewRepository.getBarberReviews(
+          barberId,
+        );
+
+      if (!reviews.length) {
+        return {
+          averageRating: 4.8,
+          totalReviews: 0,
+        };
+      }
+
+      const total =
+        reviews.reduce(
+          (sum, review) =>
+            sum + review.rating,
+          0,
+        );
+
+      return {
+        averageRating: Number(
+          (
+            total /
+            reviews.length
+          ).toFixed(1),
         ),
-        reviewData
-      );
+        totalReviews:
+          reviews.length,
+      };
+    },
+  );
 
-    } catch (error) {
-      console.log(error);
-
-      throw error;
-    }
-  };
-
-// GET BARBER REVIEWS
-
-export const getBarberReviews =
-  async (barberId) => {
-    try {
-      const q = query(
-        collection(db, "reviews"),
-
-        where(
-          "barberId",
-          "==",
-          barberId
-        )
-      );
-
-      const snapshot =
-        await getDocs(q);
-
-      const reviews = [];
-
-      snapshot.forEach((doc) => {
-        reviews.push({
-          id: doc.id,
-
-          ...doc.data(),
-        });
-      });
-
-      return reviews;
-
-    } catch (error) {
-      console.log(error);
-
-      return [];
-    }
-  };
+export const subscribeBarberReviews = (
+  barberId,
+  callback,
+  onError,
+) =>
+  reviewRepository.subscribeBarberReviews(
+    barberId,
+    callback,
+    onError,
+  );

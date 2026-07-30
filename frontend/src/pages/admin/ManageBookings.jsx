@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 
-import { useBookings } from "../../context/BookingContext";
+import { useBookings } from "../../contexts/BookingContext";
 
 const ManageBookings = () => {
   const { bookings } =

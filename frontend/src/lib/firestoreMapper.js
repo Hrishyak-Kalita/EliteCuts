@@ -29,15 +29,16 @@ export const mapDocument = (doc) => {
  * @param {import("firebase/firestore").QuerySnapshot} snapshot
  * @returns {Array<Object>}
  */
-export const mapSnapshot = (snapshot) => {
+export const mapSnapshot = (
+  snapshot,
+) => {
   if (!snapshot) {
     return [];
   }
 
-  return snapshot.docs.map((doc) => ({
-    id: doc.id,
-    ...doc.data(),
-  }));
+  return snapshot.docs
+    .map(mapDocument)
+    .filter(Boolean);
 };
 
 /**

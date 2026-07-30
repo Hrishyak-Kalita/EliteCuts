@@ -26,7 +26,7 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 
 import { db } from "../../services/firebase";
 
-import { useServices } from "../../context/ServiceContext";
+import { useServices } from "../../contexts/ServiceContext";
 
 import { formatCurrency } from "../../utils/formatCurrency";
 

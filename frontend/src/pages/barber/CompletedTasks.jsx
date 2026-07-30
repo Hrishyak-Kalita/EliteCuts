@@ -1,7 +1,7 @@
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 
-import { useBarber } from "../../context/BarberContext";
+import { useBarber } from "../../contexts/BarberContext";
 
 import { formatCurrency } from "../../utils/formatCurrency";
 

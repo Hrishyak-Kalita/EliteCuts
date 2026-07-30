@@ -1,40 +1,27 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
+import Loader from "../common/Loader";
+import { useAuth } from "../../contexts/AuthContext";
 
-import { useAuth } from "../../context/AuthContext";
-
-const ProtectedRoute = ({
-  children,
-}) => {
-
-  const { user, loading } =
-    useAuth();
-
-  // LOADING
+const ProtectedRoute = () => {
+  const {
+    user,
+    loading,
+  } = useAuth();
 
   if (loading) {
-
-    return (
-      <div className="min-h-screen flex items-center justify-center text-white">
-
-        Loading...
-
-      </div>
-    );
+    return <Loader />;
   }
 
-  // NOT LOGGED IN
-
   if (!user) {
-
     return (
       <Navigate
-        to="/login"
         replace
+        to="/login"
       />
     );
   }
 
-  return children;
+  return <Outlet />;
 };
 
 export default ProtectedRoute;

@@ -13,9 +13,9 @@ import {
   Menu,
 } from "lucide-react";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../contexts/AuthContext";
 
-import { useProfile } from "../../context/ProfileContext";
+import { useProfile } from "../../contexts/ProfileContext";
 
 const Navbar = ({
   toggleSidebar,
@@ -211,7 +211,7 @@ const Navbar = ({
         top-0
         left-0
         w-full
-        z-[9999]
+        z-50
         bg-[#0b0b0b]/90
         backdrop-blur-xl
         border-b

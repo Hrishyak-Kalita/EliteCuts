@@ -17,7 +17,7 @@ import toast from "react-hot-toast";
 
 import AuthLayout from "../../layouts/AuthLayout";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../contexts/AuthContext";
 
 const Signup = () => {
   const navigate = useNavigate();

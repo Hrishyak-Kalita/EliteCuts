@@ -1,252 +1,124 @@
-const slots = [
-  "10:00 AM",
-  "11:00 AM",
-  "12:00 PM",
-  "1:00 PM",
-  "3:00 PM",
-  "4:00 PM",
-  "5:00 PM",
-];
+import { useMemo } from "react";
 
-// CONVERT SLOT TO 24H
-
-const convertTo24Hour = (
-  time,
-) => {
-
-  const [
-    hourMinute,
-    modifier,
-  ] = time.split(" ");
-
-  let [
-    hours,
-    minutes,
-  ] = hourMinute
-    .split(":");
-
-  hours =
-    parseInt(hours);
-
-  if (
-    modifier === "PM" &&
-    hours !== 12
-  ) {
-    hours += 12;
-  }
-
-  if (
-    modifier === "AM" &&
-    hours === 12
-  ) {
-    hours = 0;
-  }
-
-  return {
-    hours,
-
-    minutes:
-      parseInt(minutes),
-  };
-};
+import { BOOKING_SLOTS } from "../../constants/bookingSlots";
+import { isPastTimeSlot } from "../../utils/time";
 
 const TimeSlots = ({
   selectedSlot,
-
   setSelectedSlot,
-
   bookedSlots = [],
-
   selectedDate,
-
   selectedBarber,
+  disabled = false,
 }) => {
-
-  // NO BARBER
-
   if (!selectedBarber) {
-
     return (
       <p className="text-gray-400">
-
         Please select a barber.
-
       </p>
     );
   }
 
-  // INDIAN CURRENT TIME
+  const processedSlots = useMemo(() => {
+    return BOOKING_SLOTS.map((slot) => {
+      const isBooked = bookedSlots.includes(slot);
 
-  const indianNow =
-    new Date(
-      new Date().toLocaleString(
-        "en-US",
-        {
-          timeZone:
-            "Asia/Kolkata",
-        },
-      ),
-    );
+      const isPast = isPastTimeSlot(
+        slot,
+        selectedDate,
+      );
 
-  // TODAY YYYY-MM-DD
+      const isUnavailable =
+        selectedBarber.availability === false;
 
-  const indianToday =
-    `${indianNow.getFullYear()}-${String(
-      indianNow.getMonth() +
-        1,
-    ).padStart(2, "0")}-${String(
-      indianNow.getDate(),
-    ).padStart(2, "0")}`;
+      const isDisabled =
+        disabled ||
+        isBooked ||
+        isPast ||
+        isUnavailable;
+
+      let status = null;
+
+      if (isBooked) {
+        status = {
+          text: "Booked",
+          color: "text-red-400",
+        };
+      } else if (isPast) {
+        status = {
+          text: "Expired",
+          color: "text-yellow-400",
+        };
+      } else if (isUnavailable) {
+        status = {
+          text: "Unavailable",
+          color: "text-red-400",
+        };
+      }
+
+      return {
+        slot,
+        isDisabled,
+        status,
+      };
+    });
+  }, [
+    bookedSlots,
+    selectedDate,
+    selectedBarber,
+    disabled,
+  ]);
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-
-      {slots.map(
-        (slot) => {
-
-          // BOOKED SLOT
-
-          const isBooked =
-            bookedSlots.includes(
-              slot,
-            );
-
-          // PAST SLOT
-
-          let isPastSlot =
-            false;
-
-          if (
-            selectedDate ===
-            indianToday
-          ) {
-
-            const {
-              hours,
-              minutes,
-            } =
-              convertTo24Hour(
-                slot,
-              );
-
-            // SLOT TIME
-
-            const slotDate =
-              new Date(
-                indianNow,
-              );
-
-            slotDate.setHours(
-              hours,
-              minutes,
-              0,
-              0,
-            );
-
-            // STRICT CHECK
-
-            isPastSlot =
-              slotDate.getTime() <=
-              indianNow.getTime();
-          }
-
-          // BARBER UNAVAILABLE
-
-          const isBarberUnavailable =
-            selectedBarber
-              ?.availability ===
-            false;
-
-          // FINAL DISABLED
-
-          const isDisabled =
-            isBooked ||
-            isPastSlot ||
-            isBarberUnavailable;
-
-          return (
-            <button
-              key={slot}
-
-              type="button"
-
-              disabled={
-                isDisabled
+      {processedSlots.map(
+        ({
+          slot,
+          isDisabled,
+          status,
+        }) => (
+          <button
+            key={slot}
+            type="button"
+            disabled={isDisabled}
+            aria-label={`Select ${slot}`}
+            aria-pressed={selectedSlot === slot}
+            onClick={() => {
+              if (!isDisabled) {
+                setSelectedSlot(slot);
               }
+            }}
+            className={`
+              py-3
+              rounded-xl
+              font-medium
+              text-sm
+              md:text-base
+              transition-all
+              duration-200
+              active:scale-[0.98]
 
-              onClick={() => {
-
-                if (
-                  isDisabled
-                ) {
-                  return;
-                }
-
-                setSelectedSlot(
-                  slot,
-                );
-              }}
-
-              className={`
-                py-3 rounded-xl transition text-sm md:text-base font-medium
-
-                ${
-                  isDisabled
-                    ? "bg-gray-700 text-gray-400 cursor-not-allowed opacity-60"
-                    : selectedSlot ===
-                      slot
+              ${
+                isDisabled
+                  ? "bg-gray-700 text-gray-400 cursor-not-allowed opacity-60"
+                  : selectedSlot === slot
                     ? "bg-orange-500 text-white"
                     : "glass hover:bg-white/5"
-                }
-              `}
-            >
+              }
+            `}
+          >
+            {slot}
 
-              {slot}
-
-              {/* BOOKED */}
-
-              {isBooked && (
-
-                <span className="block text-xs mt-1 text-red-400">
-
-                  Booked
-
-                </span>
-
-              )}
-
-              {/* EXPIRED */}
-
-              {!isBooked &&
-                isPastSlot && (
-
-                <span className="block text-xs mt-1 text-yellow-400">
-
-                  Expired
-
-                </span>
-
-              )}
-
-              {/* BARBER OFFLINE */}
-
-              {!isBooked &&
-                !isPastSlot &&
-                isBarberUnavailable && (
-
-                <span className="block text-xs mt-1 text-red-400">
-
-                  Unavailable
-
-                </span>
-
-              )}
-
-            </button>
-          );
-        },
+            {status && (
+              <span
+                className={`block text-xs mt-1 ${status.color}`}
+              >
+                {status.text}
+              </span>
+            )}
+          </button>
+        ),
       )}
-
     </div>
   );
 };

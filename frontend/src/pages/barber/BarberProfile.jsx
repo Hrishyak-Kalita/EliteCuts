@@ -2,9 +2,9 @@ import { useState, useEffect } from "react";
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 
-import { useProfile } from "../../context/ProfileContext";
+import { useProfile } from "../../contexts/ProfileContext";
 
-import { useServices } from "../../context/ServiceContext";
+import { useServices } from "../../contexts/ServiceContext";
 
 import toast from "react-hot-toast";
 

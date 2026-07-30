@@ -8,11 +8,11 @@ import {
   Scissors,
 } from "lucide-react";
 
-import { useBookings } from "../../context/BookingContext";
+import { useBookings } from "../../contexts/BookingContext";
 
-import { useBarber } from "../../context/BarberContext";
+import { useBarber } from "../../contexts/BarberContext";
 
-import { useProfile } from "../../context/ProfileContext";
+import { useProfile } from "../../contexts/ProfileContext";
 
 import { formatCurrency } from "../../utils/formatCurrency";
 
